@@ -7,17 +7,32 @@ const globalForMongo = globalThis as typeof globalThis & {
 
 type ClickDoc = { _id: string; count: number; lastClickedAt: Date };
 
-export async function recordClick(uri: string, linkId: string) {
+function clicksCollection(uri: string) {
   globalForMongo.mongoClient ??= new MongoClient(uri, {
     serverSelectionTimeoutMS: 5000,
   });
 
-  await globalForMongo.mongoClient
+  return globalForMongo.mongoClient
     .db("linknamu")
-    .collection<ClickDoc>("clicks")
-    .updateOne(
-      { _id: linkId },
-      { $inc: { count: 1 }, $set: { lastClickedAt: new Date() } },
-      { upsert: true },
-    );
+    .collection<ClickDoc>("clicks");
+}
+
+/** 클릭 수를 1 늘리고, 늘어난 뒤의 값을 돌려줍니다. */
+export async function recordClick(uri: string, linkId: string) {
+  const doc = await clicksCollection(uri).findOneAndUpdate(
+    { _id: linkId },
+    { $inc: { count: 1 }, $set: { lastClickedAt: new Date() } },
+    { upsert: true, returnDocument: "after" },
+  );
+  return doc?.count ?? 0;
+}
+
+/** 여러 링크의 클릭 수를 한 번에 가져옵니다. 기록이 없는 링크는 0입니다. */
+export async function getClickCounts(uri: string, linkIds: string[]) {
+  const docs = await clicksCollection(uri)
+    .find({ _id: { $in: linkIds } })
+    .toArray();
+  const counts = Object.fromEntries(linkIds.map((id) => [id, 0]));
+  for (const doc of docs) counts[doc._id] = doc.count;
+  return counts;
 }

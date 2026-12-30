@@ -20,8 +20,8 @@ export async function POST(
   }
 
   try {
-    await recordClick(uri, id);
-    return new Response(null, { status: 204 });
+    const count = await recordClick(uri, id);
+    return Response.json({ count });
   } catch (error) {
     console.error("클릭 수 저장 실패:", error);
     return Response.json(

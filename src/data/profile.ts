@@ -15,9 +15,9 @@ export type Profile = {
 
 // TODO: 아래는 모두 더미 값입니다. 실제 프로필, 사진, 링크로 바꿔주세요.
 export const profile: Profile = {
-  name: "김클로",
-  bio: "세계 최강 바이브코더",
-  photo: "/profile-placeholder.svg",
+  name: "배준",
+  bio: "Google Cloud BDR | AI 활용에 관심이 많아요",
+  photo: "/profile.jpg",
 };
 
 export const links: LinkItem[] = [
